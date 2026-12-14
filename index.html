@@ -1,0 +1,2040 @@
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ব্যবসার সম্পূর্ণ হিসাব ও গোডাউন ম্যানেজার</title>
+  <style>
+    :root {
+      --primary: #047857;
+      --primary-dark: #065f46;
+      --primary-light: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --info: #2563eb;
+      --info-bg: #eff6ff;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'SolaimanLipi', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #fff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+      margin: 2px 0 0;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-pill-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      max-width: 680px;
+      margin: 10px auto 0;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .tab-badge {
+      font-size: 10px;
+      background: rgba(0, 0, 0, 0.12);
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 10px 11px;
+      font-size: 15px;
+      font-family: inherit;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-copy {
+      background: #0f766e;
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-xs {
+      padding: 5px 8px;
+      font-size: 11.5px;
+      border-radius: 7px;
+      font-weight: 600;
+    }
+
+    .btn-edit {
+      background: var(--info-bg);
+      color: var(--info);
+      border: 1px solid #bfdbfe;
+    }
+
+    .btn-del {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-copy-sm {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Stock Item Rows in Tab 1 */
+    .stock-item-row {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 9px;
+    }
+
+    .stock-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stock-item-name {
+      font-weight: 700;
+      font-size: 14.5px;
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .stock-item-name:focus {
+      background: #fff;
+      border-bottom: 1.5px solid var(--primary);
+      border-radius: 4px;
+    }
+
+    .stock-item-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mini-label {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .stock-subtotal-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary-dark);
+    }
+
+    /* Summary Banners */
+    .summary-banner {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 1.5px solid #6ee7b7;
+      border-radius: 13px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 14px;
+    }
+
+    .summary-row.total {
+      border-top: 1.5px dashed #34d399;
+      margin-top: 6px;
+      padding-top: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #064e3b;
+    }
+
+    .status-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 11px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .status-deficit {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1.5px solid #fca5a5;
+    }
+
+    .status-surplus {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px solid #93c5fd;
+    }
+
+    .status-exact {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1.5px solid #6ee7b7;
+    }
+
+    /* Ledger List Items */
+    .entry-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .entry-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .entry-amount {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .entry-details {
+      font-size: 13.5px;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .entry-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+
+    /* Master Product Pill Grid in Tab 3 */
+    .master-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 7px;
+    }
+
+    .master-info {
+      font-size: 13.5px;
+    }
+
+    .master-info strong {
+      display: block;
+      color: var(--text);
+    }
+
+    .master-info span {
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      font-size: 13.5px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 99px;
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .editing-banner {
+      background: var(--warning-bg);
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header & 4-Tab Navigation -->
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1 class="app-title">📒 ব্যবসার সম্পূর্ণ হিসাব</h1>
+        <p class="app-subtitle">অফলাইন স্টক, ক্যাশ, রিটার্ন ও গোডাউন ম্যানেজার</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-pill-btn" onclick="openBackupModal()" title="ব্যাকআপ ও রিস্টোর">💾 ব্যাকআপ</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-daily" onclick="switchTab('tab-daily')">
+        <span>১. গোডাউন হিসাব</span>
+        <span class="tab-badge" id="badge-daily-diff">দৈনিক</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-supplier-cash" onclick="switchTab('tab-supplier-cash')">
+        <span>২. সাপ্লায়ার ক্যাশ</span>
+        <span class="tab-badge" id="badge-cash-count">০</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-return" onclick="switchTab('tab-return')">
+        <span>৩. ক্রয় রিটার্ন</span>
+        <span class="tab-badge" id="badge-return-count">০</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-godown-stock" onclick="switchTab('tab-godown-stock')">
+        <span>৪. মোট স্টক</span>
+        <span class="tab-badge" id="badge-godown-count">০</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- =========================================================
+         TAB 1: গোডাউনের সব হিসাব (Daily Godown & Partner Calculator)
+    ========================================================== -->
+    <section id="tab-daily" class="tab-panel active">
+      
+      <!-- Date & Quick Actions -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📊 দৈনিক গোডাউন ও ব্যবসার হিসাব</h2>
+          <button class="btn btn-xs btn-secondary" onclick="resetDailyFormToDefault()">ডিফল্ট লোড</button>
+        </div>
+
+        <div id="daily-editing-notice" class="editing-banner" style="display:none;">
+          <span>✏️ সংরক্ষিত হিসাব এডিট করছেন</span>
+          <button class="btn btn-xs btn-secondary" onclick="cancelDailyHistoryEdit()">বাতিল</button>
+        </div>
+
+        <div class="form-group">
+          <label for="daily-date">হিসাবের তারিখ</label>
+          <input type="date" id="daily-date" onchange="saveDailyState()" />
+        </div>
+      </div>
+
+      <!-- Stock Items in Tab 1 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📦 বর্তমান স্টক বিবরণ</h2>
+          <button class="btn btn-xs btn-primary" onclick="addDailyStockItem()">+ নতুন পণ্য</button>
+        </div>
+
+        <div id="daily-stock-list"></div>
+
+        <div class="summary-row total">
+          <span>মোট স্টক মূল্য:</span>
+          <span id="daily-stock-total">০ টাকা</span>
+        </div>
+      </div>
+
+      <!-- Transactions in Tab 1 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💰 লেনদেনের হিসাব</h2>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="daily-start-goods">গোডাউনে শুরুর মাল (টাকা)</label>
+            <input type="number" id="daily-start-goods" inputmode="numeric" placeholder="310580" oninput="recalcDaily()" />
+          </div>
+          <div class="form-group">
+            <label for="daily-due">দোকানে বাকি (টাকা)</label>
+            <input type="number" id="daily-due" inputmode="numeric" placeholder="0" oninput="recalcDaily()" />
+          </div>
+          <div class="form-group">
+            <label for="daily-apple-cash">আপেলকে ক্যাশ দেওয়া (টাকা)</label>
+            <input type="number" id="daily-apple-cash" inputmode="numeric" placeholder="0" oninput="recalcDaily()" />
+          </div>
+          <div class="form-group">
+            <label for="daily-apple-goods">আপেল মাল নিয়েছে (টাকা)</label>
+            <input type="number" id="daily-apple-goods" inputmode="numeric" placeholder="0" oninput="recalcDaily()" />
+          </div>
+          <div class="form-group">
+            <label for="daily-extra-expense">অন্যান্য খরচ / ক্যাশ হাতে</label>
+            <input type="number" id="daily-extra-expense" inputmode="numeric" placeholder="0" oninput="recalcDaily()" />
+          </div>
+        </div>
+
+        <!-- Result Banner -->
+        <div class="summary-banner" style="margin-top: 10px; margin-bottom: 12px;">
+          <div class="summary-row">
+            <span>গোডাউনে শুরুর মাল:</span>
+            <strong id="res-start-goods">০ টাকা</strong>
+          </div>
+          <div class="summary-row">
+            <span>মোট হিসাবকৃত (স্টক + বাকি + ক্যাশ + মাল):</span>
+            <strong id="res-accounted-total">০ টাকা</strong>
+          </div>
+          <div id="daily-status-box" class="status-box status-exact">
+            ✅ হিসাব মিলেছে: ০ টাকা
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-copy" style="flex:1;" onclick="copyDailyReport()">📋 হিসাব কপি করুন</button>
+          <button class="btn btn-primary" style="flex:1;" id="btn-save-daily-history" onclick="saveDailyToHistory()">💾 হিসাব সেভ করুন</button>
+        </div>
+      </div>
+
+      <!-- Saved Daily History (Editable, Copyable, Deletable) -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🗂️ সংরক্ষিত দৈনিক হিসাবসমূহ</h2>
+          <span style="font-size:12px; color:var(--muted);" id="daily-history-count">০ টি</span>
+        </div>
+        <div id="daily-history-list"></div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         TAB 2: সাপ্লায়ার ক্যাশ পেমেন্ট (Supplier Cash Payments)
+    ========================================================== -->
+    <section id="tab-supplier-cash" class="tab-panel">
+      
+      <!-- Grand Total Banner -->
+      <div class="summary-banner">
+        <div class="summary-row total" style="border-top:none; margin-top:0; padding-top:0;">
+          <span>সাপ্লায়ারকে মোট ক্যাশ দেওয়া হয়েছে:</span>
+          <span id="supplier-cash-grand-total">০ টাকা</span>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-copy btn-block" onclick="copyAllSupplierCash()">📋 সাপ্লায়ার ক্যাশের সব হিসাব কপি করুন</button>
+        </div>
+      </div>
+
+      <!-- Add / Edit Supplier Cash Form -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="cash-form-title">➕ সাপ্লায়ার ক্যাশ এন্ট্রি করুন</h2>
+        </div>
+
+        <div id="cash-editing-notice" class="editing-banner" style="display:none;">
+          <span>✏️ পুরনো ক্যাশ এন্ট্রি সংশোধন করছেন</span>
+          <button class="btn btn-xs btn-secondary" onclick="cancelEditSupplierCash()">বাতিল</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cash-date">তারিখ (আগের বা আজকের)</label>
+            <input type="date" id="cash-date" />
+          </div>
+          <div class="form-group">
+            <label for="cash-amount">ক্যাশ টাকার পরিমাণ (৳)</label>
+            <input type="number" id="cash-amount" inputmode="numeric" placeholder="যেমন: 50000" />
+          </div>
+          <div class="form-group full">
+            <label for="cash-note">মন্তব্য / মাধ্যম (ঐচ্ছিক)</label>
+            <input type="text" id="cash-note" placeholder="যেমন: নগদ প্রদান / ব্যাংক ট্রান্সফার / বিকাশ" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="btn-submit-cash" onclick="submitSupplierCash()">💾 ক্যাশ হিসাব যোগ করুন</button>
+      </div>
+
+      <!-- List of Supplier Cash Entries -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📜 তারিখ অনুযায়ী ক্যাশ প্রদানের তালিকা</h2>
+          <span style="font-size:12px; color:var(--muted);" id="cash-entry-count">০ টি</span>
+        </div>
+        <div id="supplier-cash-list"></div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         TAB 3: সাপ্লায়ার ক্রয় রিটার্ন (Supplier Purchase Return)
+    ========================================================== -->
+    <section id="tab-return" class="tab-panel">
+      
+      <!-- Grand Total Banner -->
+      <div class="summary-banner">
+        <div class="summary-row total" style="border-top:none; margin-top:0; padding-top:0;">
+          <span>সর্বমোট ক্রয় রিটার্ন (ফেরত) মূল্য:</span>
+          <span id="return-grand-total">০ টাকা</span>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-copy btn-block" onclick="copyAllReturns()">📋 ক্রয় রিটার্নের সব হিসাব কপি করুন</button>
+        </div>
+      </div>
+
+      <!-- Add / Edit Return Entry Form -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="return-form-title">↩️ পণ্য ফেরত (ক্রয় রিটার্ন) এন্ট্রি</h2>
+        </div>
+
+        <div id="return-editing-notice" class="editing-banner" style="display:none;">
+          <span>✏️ রিটার্ন হিসাব সংশোধন করছেন</span>
+          <button class="btn btn-xs btn-secondary" onclick="cancelEditReturn()">বাতিল</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="return-date">ফেরতের তারিখ</label>
+            <input type="date" id="return-date" />
+          </div>
+          <div class="form-group">
+            <label for="return-product-select">পণ্য নির্বাচন করুন</label>
+            <select id="return-product-select" onchange="onSelectReturnProduct()"></select>
+          </div>
+          <div class="form-group">
+            <label for="return-price">কেনা দাম (প্রতি পিস/বস্তা ৳)</label>
+            <input type="number" id="return-price" inputmode="numeric" placeholder="1205" oninput="updateReturnPreview()" />
+          </div>
+          <div class="form-group">
+            <label for="return-qty">ফেরতের পরিমাণ (পিস/বস্তা)</label>
+            <input type="number" id="return-qty" inputmode="numeric" placeholder="যেমন: 5" oninput="updateReturnPreview()" />
+          </div>
+        </div>
+
+        <div class="summary-row" style="background:#f8fafc; padding:8px 12px; border-radius:9px; border:1px solid var(--border); margin-bottom:10px;">
+          <span>এই এন্ট্রির মোট টাকা:</span>
+          <strong style="color:var(--primary-dark); font-size:15.5px;" id="return-live-preview">০ টাকা</strong>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="btn-submit-return" onclick="submitReturnEntry()">💾 রিটার্ন হিসাব যোগ করুন</button>
+      </div>
+
+      <!-- Return Entries List -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📋 ফেরত দেওয়া পণ্যের তালিকা</h2>
+          <span style="font-size:12px; color:var(--muted);" id="return-entry-count">০ টি</span>
+        </div>
+        <div id="return-entries-list"></div>
+      </div>
+
+      <!-- Product Master Price List for Returns -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🏷️ পণ্যের নাম ও কেনা দাম তালিকা</h2>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-top:0; margin-bottom:10px;">
+          এখানে পণ্যের নাম ও কেনা দাম যোগ বা পরিবর্তন করলে উপরের ড্রপডাউনে অটো চলে আসবে।
+        </p>
+
+        <div id="master-edit-notice" class="editing-banner" style="display:none;">
+          <span>✏️ পণ্যের দাম/নাম পরিবর্তন করছেন</span>
+          <button class="btn btn-xs btn-secondary" onclick="cancelEditMasterProduct()">বাতিল</button>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="master-prod-name">পণ্যের নাম</label>
+            <input type="text" id="master-prod-name" placeholder="যেমন: আটাশ চাল" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="master-prod-price">কেনা দাম (৳)</label>
+            <input type="number" id="master-prod-price" inputmode="numeric" placeholder="1205" />
+          </div>
+        </div>
+        <button class="btn btn-outline btn-block btn-sm" style="margin-bottom:12px;" id="btn-submit-master" onclick="submitMasterProduct()">+ পণ্যের তালিকায় যোগ করুন</button>
+
+        <div id="master-products-list"></div>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         TAB 4: মোট গোডাউন স্টক তালিকা (Total Godown Stock Inventory)
+    ========================================================== -->
+    <section id="tab-godown-stock" class="tab-panel">
+      
+      <!-- Grand Total Banner -->
+      <div class="summary-banner">
+        <div class="summary-row">
+          <span>মোট পণ্য সংখ্যা:</span>
+          <strong id="godown-total-qty">০ পিস</strong>
+        </div>
+        <div class="summary-row total">
+          <span>গোডাউনে সর্বমোট মালের মূল্য:</span>
+          <span id="godown-grand-total">০ টাকা</span>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-copy btn-block" onclick="copyAllGodownStock()">📋 গোডাউনের পুরো স্টক হিসাব কপি করুন</button>
+        </div>
+      </div>
+
+      <!-- Add / Edit Godown Stock Form -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="godown-form-title">🏭 গোডাউনে মাল যোগ করুন</h2>
+        </div>
+
+        <div id="godown-editing-notice" class="editing-banner" style="display:none;">
+          <span>✏️ গোডাউনের পণ্য সংশোধন করছেন</span>
+          <button class="btn btn-xs btn-secondary" onclick="cancelEditGodownItem()">বাতিল</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="godown-item-name">পণ্যের নাম</label>
+            <input type="text" id="godown-item-name" placeholder="যেমন: থ্রি স্টার আটাশ" />
+          </div>
+          <div class="form-group">
+            <label for="godown-item-price">কেনা দাম (প্রতি পিস ৳)</label>
+            <input type="number" id="godown-item-price" inputmode="numeric" placeholder="1200" oninput="updateGodownPreview()" />
+          </div>
+          <div class="form-group">
+            <label for="godown-item-qty">পরিমাণ (পিস / বস্তা)</label>
+            <input type="number" id="godown-item-qty" inputmode="numeric" placeholder="180" oninput="updateGodownPreview()" />
+          </div>
+          <div class="form-group full">
+            <label for="godown-item-note">নোট / বিবরণ (ঐচ্ছিক)</label>
+            <input type="text" id="godown-item-note" placeholder="যেমন: নতুন লট / ১নং গোডাউন" />
+          </div>
+        </div>
+
+        <div class="summary-row" style="background:#f8fafc; padding:8px 12px; border-radius:9px; border:1px solid var(--border); margin-bottom:10px;">
+          <span>এই পণ্যের মোট টাকা:</span>
+          <strong style="color:var(--primary-dark); font-size:15.5px;" id="godown-live-preview">০ টাকা</strong>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="btn-submit-godown" onclick="submitGodownItem()">💾 গোডাউন স্টকে যোগ করুন</button>
+      </div>
+
+      <!-- Godown Stock Items List -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📦 গোডাউনে থাকা পণ্যের তালিকা</h2>
+          <span style="font-size:12px; color:var(--muted);" id="godown-items-count">০ টি</span>
+        </div>
+        <div id="godown-stock-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 class="modal-title" id="confirm-title">নিশ্চিত করুন</h3>
+      <p id="confirm-message" style="font-size:14px; color:#334155; margin:0 0 16px;"></p>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-secondary btn-sm" onclick="closeConfirmModal()">না, থাকুক</button>
+        <button class="btn btn-del btn-sm" id="confirm-yes-btn">হ্যাঁ, মুছে ফেলুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup / Restore Modal -->
+  <div id="backup-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 class="modal-title">💾 ডেটা ব্যাকআপ ও রিস্টোর</h3>
+      <p style="font-size:13px; color:#475569; margin:0 0 12px;">
+        ব্রাউজারের ক্যাশ ক্লিয়ার করলেও যেন হিসাব না হারায়, সেজন্য নিচের বাটনে চাপ দিয়ে ব্যাকআপ কপি করে হোয়াটসঅ্যাপে সেভ রাখতে পারেন।
+      </p>
+      <button class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="copyBackupJSON()">📋 সম্পূর্ণ ব্যাকআপ কোড কপি করুন</button>
+      <div class="form-group">
+        <label for="restore-input">ব্যাকআপ কোড পেস্ট করে রিস্টোর করুন:</label>
+        <input type="text" id="restore-input" placeholder='{"dailyState":...}' />
+      </div>
+      <div class="btn-row" style="justify-content:space-between;">
+        <button class="btn btn-outline btn-sm" onclick="restoreBackupJSON()">♻️ রিস্টোর করুন</button>
+        <button class="btn btn-secondary btn-sm" onclick="closeBackupModal()">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =========================================================
+       STORAGE KEYS & DEFAULT DATA
+    ========================================================== */
+    const STORAGE_KEYS = {
+      DAILY_STATE: 'biz_app_v2_daily_state',
+      DAILY_HISTORY: 'biz_app_v2_daily_history',
+      SUPPLIER_CASH: 'biz_app_v2_supplier_cash',
+      MASTER_PRODUCTS: 'biz_app_v2_master_products',
+      RETURN_ENTRIES: 'biz_app_v2_return_entries',
+      GODOWN_STOCK: 'biz_app_v2_godown_stock'
+    };
+
+    const DEFAULT_DAILY_ITEMS = [
+      { id: 'd1', name: 'থ্রি স্টার আটাশ', price: 1205, qty: 55 },
+      { id: 'd2', name: 'মরিয়ম কাটারি চাউল', price: 1790, qty: 14 },
+      { id: 'd3', name: 'কবুতর মার্কা', price: 1160, qty: 4 },
+      { id: 'd4', name: 'উৎসব কাটারি', price: 1760, qty: 3 },
+      { id: 'd5', name: 'সুফল লতা', price: 1620, qty: 2 }
+    ];
+
+    const DEFAULT_MASTER_PRODUCTS = [
+      { id: 'm1', name: 'আটাশ চাল', price: 1205 },
+      { id: 'm2', name: 'কাটারি চাল', price: 1800 },
+      { id: 'm3', name: 'মরিয়ম কাটারি চাউল', price: 1790 },
+      { id: 'm4', name: 'কবুতর মার্কা', price: 1160 },
+      { id: 'm5', name: 'উৎসব কাটারি', price: 1760 },
+      { id: 'm6', name: 'সুফল লতা', price: 1620 }
+    ];
+
+    /* =========================================================
+       APP STATE
+    ========================================================== */
+    let dailyState = {
+      date: getTodayISO(),
+      items: JSON.parse(JSON.stringify(DEFAULT_DAILY_ITEMS)),
+      startGoods: 310580,
+      due: 34180,
+      appleCash: 118435,
+      appleGoods: 53405,
+      extraExpense: 0
+    };
+
+    let dailyHistory = [];
+    let editingDailyHistoryId = null;
+
+    let supplierCashList = [];
+    let editingCashId = null;
+
+    let masterProducts = [];
+    let editingMasterId = null;
+
+    let returnEntries = [];
+    let editingReturnId = null;
+
+    let godownStockList = [];
+    let editingGodownId = null;
+
+    /* =========================================================
+       UTILITY FUNCTIONS
+    ========================================================== */
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().split('T')[0];
+    }
+
+    function formatDateBN(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const months = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+      const enToBn = (s) => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+      const y = enToBn(parts[0]);
+      const m = months[parseInt(parts[1], 10) - 1] || parts[1];
+      const d = enToBn(parseInt(parts[2], 10));
+      return `${d} ${m}, ${y}`;
+    }
+
+    function formatMoney(num) {
+      const n = Math.round(Number(num) || 0);
+      return n.toLocaleString('en-IN');
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg = '✅ হিসাব কপি হয়েছে!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('❌ কপি করা যায়নি, আবার চেষ্টা করুন');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function askConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const yesBtn = document.getElementById('confirm-yes-btn');
+      yesBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      modal.classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === tabId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================
+       LOAD & SAVE ALL DATA
+    ========================================================== */
+    function loadAllData() {
+      try {
+        const savedDaily = localStorage.getItem(STORAGE_KEYS.DAILY_STATE);
+        if (savedDaily) dailyState = JSON.parse(savedDaily);
+
+        const savedHistory = localStorage.getItem(STORAGE_KEYS.DAILY_HISTORY);
+        if (savedHistory) dailyHistory = JSON.parse(savedHistory);
+
+        const savedCash = localStorage.getItem(STORAGE_KEYS.SUPPLIER_CASH);
+        if (savedCash) supplierCashList = JSON.parse(savedCash);
+
+        const savedMaster = localStorage.getItem(STORAGE_KEYS.MASTER_PRODUCTS);
+        masterProducts = savedMaster ? JSON.parse(savedMaster) : JSON.parse(JSON.stringify(DEFAULT_MASTER_PRODUCTS));
+
+        const savedReturns = localStorage.getItem(STORAGE_KEYS.RETURN_ENTRIES);
+        if (savedReturns) returnEntries = JSON.parse(savedReturns);
+
+        const savedGodown = localStorage.getItem(STORAGE_KEYS.GODOWN_STOCK);
+        if (savedGodown) {
+          godownStockList = JSON.parse(savedGodown);
+        } else {
+          godownStockList = [
+            { id: 'g1', name: 'থ্রি স্টার আটাশ', price: 1200, qty: 180, note: 'প্রাথমিক স্টক' }
+          ];
+        }
+      } catch (e) {
+        console.error('Load error', e);
+      }
+    }
+
+    function saveDailyState() {
+      dailyState.date = document.getElementById('daily-date').value || getTodayISO();
+      dailyState.startGoods = Number(document.getElementById('daily-start-goods').value) || 0;
+      dailyState.due = Number(document.getElementById('daily-due').value) || 0;
+      dailyState.appleCash = Number(document.getElementById('daily-apple-cash').value) || 0;
+      dailyState.appleGoods = Number(document.getElementById('daily-apple-goods').value) || 0;
+      dailyState.extraExpense = Number(document.getElementById('daily-extra-expense').value) || 0;
+      localStorage.setItem(STORAGE_KEYS.DAILY_STATE, JSON.stringify(dailyState));
+    }
+
+    /* =========================================================
+       TAB 1: DAILY GODOWN & PARTNER ACCOUNTING
+    ========================================================== */
+    function renderDailyTab() {
+      document.getElementById('daily-date').value = dailyState.date || getTodayISO();
+      document.getElementById('daily-start-goods').value = dailyState.startGoods || '';
+      document.getElementById('daily-due').value = dailyState.due || '';
+      document.getElementById('daily-apple-cash').value = dailyState.appleCash || '';
+      document.getElementById('daily-apple-goods').value = dailyState.appleGoods || '';
+      document.getElementById('daily-extra-expense').value = dailyState.extraExpense || '';
+
+      renderDailyStockItems();
+      recalcDaily();
+      renderDailyHistory();
+    }
+
+    function renderDailyStockItems() {
+      const container = document.getElementById('daily-stock-list');
+      if (!dailyState.items.length) {
+        container.innerHTML = `<div class="empty-state">কোনো পণ্য নেই। উপরে "+ নতুন পণ্য" চাপুন।</div>`;
+        return;
+      }
+
+      container.innerHTML = dailyState.items.map((item, idx) => {
+        const sub = (Number(item.price) || 0) * (Number(item.qty) || 0);
+        return `
+          <div class="stock-item-row">
+            <div class="stock-item-top">
+              <input type="text" class="stock-item-name" value="${escapeHTML(item.name)}"
+                onchange="updateDailyItem(${idx}, 'name', this.value)" placeholder="পণ্যের নাম" />
+              <button class="btn btn-xs btn-del" onclick="deleteDailyItem(${idx})" title="মুছুন">🗑️</button>
+            </div>
+            <div class="stock-item-controls">
+              <div>
+                <span class="mini-label">কেনা দাম (৳)</span>
+                <input type="number" inputmode="numeric" value="${item.price}"
+                  oninput="updateDailyItem(${idx}, 'price', this.value)" />
+              </div>
+              <div>
+                <span class="mini-label">পরিমাণ (পিস)</span>
+                <input type="number" inputmode="numeric" value="${item.qty}"
+                  oninput="updateDailyItem(${idx}, 'qty', this.value)" />
+              </div>
+              <div>
+                <span class="mini-label" style="text-align:right;">মোট টাকা</span>
+                <div class="stock-subtotal-box" id="daily-item-sub-${idx}">${formatMoney(sub)}৳</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateDailyItem(idx, field, val) {
+      if (!dailyState.items[idx]) return;
+      if (field === 'name') {
+        dailyState.items[idx].name = val.trim() || 'পণ্য';
+      } else {
+        dailyState.items[idx][field] = Number(val) || 0;
+        const sub = dailyState.items[idx].price * dailyState.items[idx].qty;
+        const subEl = document.getElementById(`daily-item-sub-${idx}`);
+        if (subEl) subEl.textContent = `${formatMoney(sub)}৳`;
+      }
+      recalcDaily();
+    }
+
+    function addDailyStockItem() {
+      dailyState.items.push({
+        id: 'd_' + Date.now(),
+        name: 'নতুন পণ্য',
+        price: 0,
+        qty: 0
+      });
+      renderDailyStockItems();
+      recalcDaily();
+      showToast('➕ নতুন পণ্য যোগ হয়েছে');
+    }
+
+    function deleteDailyItem(idx) {
+      askConfirm('পণ্য মুছবেন?', `"${dailyState.items[idx].name}" তালিকা থেকে মুছে ফেলতে চান?`, () => {
+        dailyState.items.splice(idx, 1);
+        renderDailyStockItems();
+        recalcDaily();
+        showToast('🗑️ পণ্য মুছে ফেলা হয়েছে');
+      });
+    }
+
+    function recalcDaily() {
+      saveDailyState();
+      const stockTotal = dailyState.items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0);
+      document.getElementById('daily-stock-total').textContent = `${formatMoney(stockTotal)} টাকা`;
+
+      const startGoods = Number(dailyState.startGoods) || 0;
+      const accounted = stockTotal + (Number(dailyState.due) || 0) + (Number(dailyState.appleCash) || 0) + (Number(dailyState.appleGoods) || 0) + (Number(dailyState.extraExpense) || 0);
+      const diff = accounted - startGoods;
+
+      document.getElementById('res-start-goods').textContent = `${formatMoney(startGoods)} টাকা`;
+      document.getElementById('res-accounted-total').textContent = `${formatMoney(accounted)} টাকা`;
+
+      const statusBox = document.getElementById('daily-status-box');
+      const badge = document.getElementById('badge-daily-diff');
+      if (diff < 0) {
+        statusBox.className = 'status-box status-deficit';
+        statusBox.textContent = `⚠️ ঘাটতি: ${formatMoney(Math.abs(diff))} টাকা`;
+        badge.textContent = `-${formatMoney(Math.abs(diff))}`;
+      } else if (diff > 0) {
+        statusBox.className = 'status-box status-surplus';
+        statusBox.textContent = `📈 অতিরিক্ত / লাভ: ${formatMoney(diff)} টাকা`;
+        badge.textContent = `+${formatMoney(diff)}`;
+      } else {
+        statusBox.className = 'status-box status-exact';
+        statusBox.textContent = `✅ হিসাব একদম মিলেছে (০ টাকা)`;
+        badge.textContent = 'মিলেছে';
+      }
+    }
+
+    function buildDailyReportText(stateObj) {
+      const stockTotal = stateObj.items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0);
+      const startGoods = Number(stateObj.startGoods) || 0;
+      const due = Number(stateObj.due) || 0;
+      const appleCash = Number(stateObj.appleCash) || 0;
+      const appleGoods = Number(stateObj.appleGoods) || 0;
+      const extraExpense = Number(stateObj.extraExpense) || 0;
+      const accounted = stockTotal + due + appleCash + appleGoods + extraExpense;
+      const diff = accounted - startGoods;
+
+      const lines = stateObj.items.map(it => {
+        const sub = (Number(it.price) || 0) * (Number(it.qty) || 0);
+        return `• ${it.name}: ${it.qty} পিস × ${formatMoney(it.price)} = ${formatMoney(sub)}৳`;
+      }).join('\n');
+
+      let statusLine = '';
+      if (diff < 0) statusLine = `*⚠️ ঘাটতি: ${formatMoney(Math.abs(diff))} টাকা*`;
+      else if (diff > 0) statusLine = `*📈 অতিরিক্ত/লাভ: ${formatMoney(diff)} টাকা*`;
+      else statusLine = `*✅ হিসাব মিলেছে: ০ টাকা*`;
+
+      let extraLine = extraExpense > 0 ? `\n• অন্যান্য খরচ/হাতে ক্যাশ: ${formatMoney(extraExpense)} টাকা` : '';
+
+      return `📊 *দৈনিক গোডাউন ও ব্যবসার হিসাব*
+তারিখ: ${formatDateBN(stateObj.date)}
+------------------------
+📦 *বর্তমান স্টক বিবরণ:*
+${lines}
+*মোট স্টক মূল্য:* ${formatMoney(stockTotal)} টাকা
+
+💰 *লেনদেনের হিসাব:*
+• গোডাউনে শুরুর মাল: ${formatMoney(startGoods)} টাকা
+• দোকানে বাকি: ${formatMoney(due)} টাকা
+• আপেলকে ক্যাশ দেওয়া: ${formatMoney(appleCash)} টাকা
+• আপেল মাল নিয়েছে: ${formatMoney(appleGoods)} টাকা${extraLine}
+------------------------
+মোট হিসাবকৃত: ${formatMoney(accounted)} টাকা
+${statusLine}`;
+    }
+
+    function copyDailyReport() {
+      const text = buildDailyReportText(dailyState);
+      copyTextToClipboard(text, '📋 দৈনিক হিসাব কপি হয়েছে!');
+    }
+
+    function saveDailyToHistory() {
+      const snapshot = JSON.parse(JSON.stringify(dailyState));
+      if (editingDailyHistoryId) {
+        const idx = dailyHistory.findIndex(h => h.id === editingDailyHistoryId);
+        if (idx !== -1) {
+          snapshot.id = editingDailyHistoryId;
+          dailyHistory[idx] = snapshot;
+          showToast('✅ সংরক্ষিত হিসাব আপডেট হয়েছে!');
+        }
+        cancelDailyHistoryEdit();
+      } else {
+        snapshot.id = 'dh_' + Date.now();
+        dailyHistory.unshift(snapshot);
+        showToast('💾 আজকের হিসাব সেভ করা হয়েছে!');
+      }
+      localStorage.setItem(STORAGE_KEYS.DAILY_HISTORY, JSON.stringify(dailyHistory));
+      renderDailyHistory();
+    }
+
+    function renderDailyHistory() {
+      const listEl = document.getElementById('daily-history-list');
+      document.getElementById('daily-history-count').textContent = `${dailyHistory.length} টি`;
+
+      if (!dailyHistory.length) {
+        listEl.innerHTML = `<div class="empty-state">এখনো কোনো দৈনিক হিসাব সেভ করা হয়নি।</div>`;
+        return;
+      }
+
+      listEl.innerHTML = dailyHistory.map(rec => {
+        const stockTotal = rec.items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+        const accounted = stockTotal + (Number(rec.due) || 0) + (Number(rec.appleCash) || 0) + (Number(rec.appleGoods) || 0) + (Number(rec.extraExpense) || 0);
+        const diff = accounted - (Number(rec.startGoods) || 0);
+        const diffLabel = diff < 0
+          ? `<span style="color:#dc2626; font-weight:700;">ঘাটতি: ${formatMoney(Math.abs(diff))}৳</span>`
+          : diff > 0
+            ? `<span style="color:#2563eb; font-weight:700;">অতিরিক্ত: ${formatMoney(diff)}৳</span>`
+            : `<span style="color:#047857; font-weight:700;">মিলেছে (০৳)</span>`;
+
+        return `
+          <div class="entry-card">
+            <div class="entry-top">
+              <span class="entry-date">📅 ${formatDateBN(rec.date)}</span>
+              <span class="entry-amount">স্টক: ${formatMoney(stockTotal)}৳</span>
+            </div>
+            <div class="entry-details">
+              মোট হিসাবকৃত: <strong>${formatMoney(accounted)}৳</strong> • ${diffLabel}
+            </div>
+            <div class="entry-actions">
+              <button class="btn btn-xs btn-copy-sm" onclick="copySavedDailyRecord('${rec.id}')">📋 কপি</button>
+              <button class="btn btn-xs btn-edit" onclick="loadDailyRecordForEdit('${rec.id}')">✏️ এডিট</button>
+              <button class="btn btn-xs btn-del" onclick="deleteSavedDailyRecord('${rec.id}')">🗑️ ডিলিট</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copySavedDailyRecord(id) {
+      const rec = dailyHistory.find(h => h.id === id);
+      if (!rec) return;
+      copyTextToClipboard(buildDailyReportText(rec), '📋 সংরক্ষিত হিসাব কপি হয়েছে!');
+    }
+
+    function loadDailyRecordForEdit(id) {
+      const rec = dailyHistory.find(h => h.id === id);
+      if (!rec) return;
+      editingDailyHistoryId = id;
+      dailyState = JSON.parse(JSON.stringify(rec));
+      document.getElementById('daily-editing-notice').style.display = 'flex';
+      document.getElementById('btn-save-daily-history').textContent = '✅ পরিবর্তন সেভ করুন';
+      renderDailyTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('✏️ হিসাবটি এডিটের জন্য লোড হয়েছে');
+    }
+
+    function cancelDailyHistoryEdit() {
+      editingDailyHistoryId = null;
+      document.getElementById('daily-editing-notice').style.display = 'none';
+      document.getElementById('btn-save-daily-history').textContent = '💾 হিসাব সেভ করুন';
+    }
+
+    function deleteSavedDailyRecord(id) {
+      askConfirm('সংরক্ষিত হিসাব মুছবেন?', 'এই তারিখের সেভ করা হিসাবটি স্থায়ীভাবে মুছে ফেলতে চান?', () => {
+        dailyHistory = dailyHistory.filter(h => h.id !== id);
+        if (editingDailyHistoryId === id) cancelDailyHistoryEdit();
+        localStorage.setItem(STORAGE_KEYS.DAILY_HISTORY, JSON.stringify(dailyHistory));
+        renderDailyHistory();
+        showToast('🗑️ হিসাব মুছে ফেলা হয়েছে');
+      });
+    }
+
+    function resetDailyFormToDefault() {
+      askConfirm('ডিফল্ট হিসাব লোড করবেন?', 'বর্তমান ফর্মে প্রাথমিক স্টক ও হিসাবের সংখ্যা বসবে।', () => {
+        cancelDailyHistoryEdit();
+        dailyState = {
+          date: getTodayISO(),
+          items: JSON.parse(JSON.stringify(DEFAULT_DAILY_ITEMS)),
+          startGoods: 310580,
+          due: 34180,
+          appleCash: 118435,
+          appleGoods: 53405,
+          extraExpense: 0
+        };
+        renderDailyTab();
+        showToast('🔄 ডিফল্ট হিসাব লোড হয়েছে');
+      });
+    }
+
+    /* =========================================================
+       TAB 2: SUPPLIER CASH PAYMENTS
+    ========================================================== */
+    function initSupplierCashTab() {
+      document.getElementById('cash-date').value = getTodayISO();
+      renderSupplierCashList();
+    }
+
+    function submitSupplierCash() {
+      const date = document.getElementById('cash-date').value || getTodayISO();
+      const amount = Number(document.getElementById('cash-amount').value);
+      const note = document.getElementById('cash-note').value.trim();
+
+      if (!amount || amount <= 0) {
+        showToast('⚠️ টাকার পরিমাণ সঠিকভাবে লিখুন');
+        return;
+      }
+
+      if (editingCashId) {
+        const idx = supplierCashList.findIndex(c => c.id === editingCashId);
+        if (idx !== -1) {
+          supplierCashList[idx] = { id: editingCashId, date, amount, note };
+          showToast('✅ ক্যাশ এন্ট্রি সংশোধন হয়েছে!');
+        }
+        cancelEditSupplierCash();
+      } else {
+        supplierCashList.push({
+          id: 'sc_' + Date.now(),
+          date,
+          amount,
+          note
+        });
+        showToast('💾 সাপ্লায়ার ক্যাশ যোগ হয়েছে!');
+      }
+
+      supplierCashList.sort((a, b) => b.date.localeCompare(a.date));
+      localStorage.setItem(STORAGE_KEYS.SUPPLIER_CASH, JSON.stringify(supplierCashList));
+      document.getElementById('cash-amount').value = '';
+      document.getElementById('cash-note').value = '';
+      renderSupplierCashList();
+    }
+
+    function editSupplierCash(id) {
+      const item = supplierCashList.find(c => c.id === id);
+      if (!item) return;
+      editingCashId = id;
+      document.getElementById('cash-date').value = item.date;
+      document.getElementById('cash-amount').value = item.amount;
+      document.getElementById('cash-note').value = item.note || '';
+      document.getElementById('cash-editing-notice').style.display = 'flex';
+      document.getElementById('cash-form-title').textContent = '✏️ সাপ্লায়ার ক্যাশ সংশোধন';
+      document.getElementById('btn-submit-cash').textContent = '✅ আপডেট সেভ করুন';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditSupplierCash() {
+      editingCashId = null;
+      document.getElementById('cash-date').value = getTodayISO();
+      document.getElementById('cash-amount').value = '';
+      document.getElementById('cash-note').value = '';
+      document.getElementById('cash-editing-notice').style.display = 'none';
+      document.getElementById('cash-form-title').textContent = '➕ সাপ্লায়ার ক্যাশ এন্ট্রি করুন';
+      document.getElementById('btn-submit-cash').textContent = '💾 ক্যাশ হিসাব যোগ করুন';
+    }
+
+    function deleteSupplierCash(id) {
+      askConfirm('ক্যাশ এন্ট্রি মুছবেন?', 'এই তারিখের ক্যাশ প্রদানের হিসাবটি মুছে ফেলতে চান?', () => {
+        supplierCashList = supplierCashList.filter(c => c.id !== id);
+        if (editingCashId === id) cancelEditSupplierCash();
+        localStorage.setItem(STORAGE_KEYS.SUPPLIER_CASH, JSON.stringify(supplierCashList));
+        renderSupplierCashList();
+        showToast('🗑️ ক্যাশ এন্ট্রি মুছে ফেলা হয়েছে');
+      });
+    }
+
+    function copySingleSupplierCash(id) {
+      const item = supplierCashList.find(c => c.id === id);
+      if (!item) return;
+      const noteText = item.note ? ` (${item.note})` : '';
+      const text = `💵 *সাপ্লায়ার ক্যাশ প্রদান*\nতারিখ: ${formatDateBN(item.date)}\nপরিমাণ: ${formatMoney(item.amount)} টাকা${noteText}`;
+      copyTextToClipboard(text, '📋 এই এন্ট্রি কপি হয়েছে!');
+    }
+
+    function copyAllSupplierCash() {
+      if (!supplierCashList.length) {
+        showToast('⚠️ কপি করার মতো কোনো এন্ট্রি নেই');
+        return;
+      }
+      const total = supplierCashList.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      const lines = supplierCashList.map((c, i) => {
+        const noteStr = c.note ? ` [${c.note}]` : '';
+        return `${i + 1}. ${formatDateBN(c.date)} — ${formatMoney(c.amount)} টাকা${noteStr}`;
+      }).join('\n');
+
+      const text = `💵 *সাপ্লায়ারকে মোট ক্যাশ প্রদানের হিসাব*\n------------------------\n${lines}\n------------------------\n*সর্বমোট ক্যাশ প্রদান: ${formatMoney(total)} টাকা*`;
+      copyTextToClipboard(text, '📋 সব সাপ্লায়ার ক্যাশ হিসাব কপি হয়েছে!');
+    }
+
+    function renderSupplierCashList() {
+      const total = supplierCashList.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      document.getElementById('supplier-cash-grand-total').textContent = `${formatMoney(total)} টাকা`;
+      document.getElementById('cash-entry-count').textContent = `${supplierCashList.length} টি`;
+      document.getElementById('badge-cash-count').textContent = supplierCashList.length;
+
+      const listEl = document.getElementById('supplier-cash-list');
+      if (!supplierCashList.length) {
+        listEl.innerHTML = `<div class="empty-state">এখনো সাপ্লায়ারকে ক্যাশ দেওয়ার কোনো এন্ট্রি নেই।</div>`;
+        return;
+      }
+
+      listEl.innerHTML = supplierCashList.map(item => `
+        <div class="entry-card">
+          <div class="entry-top">
+            <span class="entry-date">📅 ${formatDateBN(item.date)}</span>
+            <span class="entry-amount">${formatMoney(item.amount)} টাকা</span>
+          </div>
+          ${item.note ? `<div class="entry-details">📝 ${escapeHTML(item.note)}</div>` : ''}
+          <div class="entry-actions">
+            <button class="btn btn-xs btn-copy-sm" onclick="copySingleSupplierCash('${item.id}')">📋 কপি</button>
+            <button class="btn btn-xs btn-edit" onclick="editSupplierCash('${item.id}')">✏️ এডিট</button>
+            <button class="btn btn-xs btn-del" onclick="deleteSupplierCash('${item.id}')">🗑️ ডিলিট</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================
+       TAB 3: SUPPLIER PURCHASE RETURNS & MASTER PRODUCTS
+    ========================================================== */
+    function initReturnTab() {
+      document.getElementById('return-date').value = getTodayISO();
+      renderMasterProducts();
+      renderReturnEntries();
+    }
+
+    function renderMasterProducts() {
+      const select = document.getElementById('return-product-select');
+      const currentVal = select.value;
+
+      if (!masterProducts.length) {
+        select.innerHTML = `<option value="">আগে নিচে পণ্য যোগ করুন</option>`;
+      } else {
+        select.innerHTML = masterProducts.map(p =>
+          `<option value="${p.id}">${escapeHTML(p.name)} (${formatMoney(p.price)}৳)</option>`
+        ).join('');
+        if (currentVal && masterProducts.some(p => p.id === currentVal)) {
+          select.value = currentVal;
+        }
+      }
+
+      if (!editingReturnId) {
+        onSelectReturnProduct();
+      }
+
+      const listEl = document.getElementById('master-products-list');
+      if (!masterProducts.length) {
+        listEl.innerHTML = `<div class="empty-state">কোনো পণ্য যোগ করা নেই।</div>`;
+        return;
+      }
+
+      listEl.innerHTML = masterProducts.map(p => `
+        <div class="master-item">
+          <div class="master-info">
+            <strong>${escapeHTML(p.name)}</strong>
+            <span>কেনা দাম: ${formatMoney(p.price)} টাকা</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-xs btn-edit" onclick="editMasterProduct('${p.id}')">✏️ এডিট</button>
+            <button class="btn btn-xs btn-del" onclick="deleteMasterProduct('${p.id}')">🗑️ ডিলিট</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function submitMasterProduct() {
+      const name = document.getElementById('master-prod-name').value.trim();
+      const price = Number(document.getElementById('master-prod-price').value);
+
+      if (!name || price <= 0) {
+        showToast('⚠️ পণ্যের নাম ও কেনা দাম লিখুন');
+        return;
+      }
+
+      if (editingMasterId) {
+        const idx = masterProducts.findIndex(p => p.id === editingMasterId);
+        if (idx !== -1) {
+          masterProducts[idx] = { id: editingMasterId, name, price };
+          showToast('✅ পণ্যের নাম ও দাম আপডেট হয়েছে!');
+        }
+        cancelEditMasterProduct();
+      } else {
+        masterProducts.push({ id: 'mp_' + Date.now(), name, price });
+        showToast('➕ নতুন পণ্য তালিকায় যোগ হয়েছে!');
+      }
+
+      localStorage.setItem(STORAGE_KEYS.MASTER_PRODUCTS, JSON.stringify(masterProducts));
+      document.getElementById('master-prod-name').value = '';
+      document.getElementById('master-prod-price').value = '';
+      renderMasterProducts();
+    }
+
+    function editMasterProduct(id) {
+      const prod = masterProducts.find(p => p.id === id);
+      if (!prod) return;
+      editingMasterId = id;
+      document.getElementById('master-prod-name').value = prod.name;
+      document.getElementById('master-prod-price').value = prod.price;
+      document.getElementById('master-edit-notice').style.display = 'flex';
+      document.getElementById('btn-submit-master').textContent = '✅ পণ্যের পরিবর্তন সেভ করুন';
+    }
+
+    function cancelEditMasterProduct() {
+      editingMasterId = null;
+      document.getElementById('master-prod-name').value = '';
+      document.getElementById('master-prod-price').value = '';
+      document.getElementById('master-edit-notice').style.display = 'none';
+      document.getElementById('btn-submit-master').textContent = '+ পণ্যের তালিকায় যোগ করুন';
+    }
+
+    function deleteMasterProduct(id) {
+      askConfirm('পণ্য মুছবেন?', 'পণ্যের তালিকা থেকে এটি মুছে ফেলতে চান?', () => {
+        masterProducts = masterProducts.filter(p => p.id !== id);
+        if (editingMasterId === id) cancelEditMasterProduct();
+        localStorage.setItem(STORAGE_KEYS.MASTER_PRODUCTS, JSON.stringify(masterProducts));
+        renderMasterProducts();
+        showToast('🗑️ পণ্য মুছে ফেলা হয়েছে');
+      });
+    }
+
+    function onSelectReturnProduct() {
+      const prodId = document.getElementById('return-product-select').value;
+      const prod = masterProducts.find(p => p.id === prodId);
+      if (prod) {
+        document.getElementById('return-price').value = prod.price;
+      }
+      updateReturnPreview();
+    }
+
+    function updateReturnPreview() {
+      const price = Number(document.getElementById('return-price').value) || 0;
+      const qty = Number(document.getElementById('return-qty').value) || 0;
+      document.getElementById('return-live-preview').textContent = `${formatMoney(price * qty)} টাকা`;
+    }
+
+    function submitReturnEntry() {
+      const date = document.getElementById('return-date').value || getTodayISO();
+      const prodId = document.getElementById('return-product-select').value;
+      const prod = masterProducts.find(p => p.id === prodId);
+      const productName = prod ? prod.name : 'পণ্য';
+      const price = Number(document.getElementById('return-price').value) || 0;
+      const qty = Number(document.getElementById('return-qty').value) || 0;
+
+      if (!prod && masterProducts.length === 0) {
+        showToast('⚠️ আগে নিচে পণ্যের নাম ও দাম যোগ করুন');
+        return;
+      }
+      if (price <= 0 || qty <= 0) {
+        showToast('⚠️ কেনা দাম এবং ফেরতের পরিমাণ সঠিকভাবে লিখুন');
+        return;
+      }
+
+      if (editingReturnId) {
+        const idx = returnEntries.findIndex(r => r.id === editingReturnId);
+        if (idx !== -1) {
+          returnEntries[idx] = { id: editingReturnId, date, productId: prodId, productName, price, qty };
+          showToast('✅ রিটার্ন হিসাব সংশোধন হয়েছে!');
+        }
+        cancelEditReturn();
+      } else {
+        returnEntries.push({
+          id: 'ret_' + Date.now(),
+          date,
+          productId: prodId,
+          productName,
+          price,
+          qty
+        });
+        showToast('💾 ক্রয় রিটার্ন হিসাব যোগ হয়েছে!');
+      }
+
+      returnEntries.sort((a, b) => b.date.localeCompare(a.date));
+      localStorage.setItem(STORAGE_KEYS.RETURN_ENTRIES, JSON.stringify(returnEntries));
+      document.getElementById('return-qty').value = '';
+      updateReturnPreview();
+      renderReturnEntries();
+    }
+
+    function editReturnEntry(id) {
+      const item = returnEntries.find(r => r.id === id);
+      if (!item) return;
+      editingReturnId = id;
+      document.getElementById('return-date').value = item.date;
+      if (masterProducts.some(p => p.id === item.productId)) {
+        document.getElementById('return-product-select').value = item.productId;
+      }
+      document.getElementById('return-price').value = item.price;
+      document.getElementById('return-qty').value = item.qty;
+      updateReturnPreview();
+      document.getElementById('return-editing-notice').style.display = 'flex';
+      document.getElementById('return-form-title').textContent = '✏️ ক্রয় রিটার্ন সংশোধন';
+      document.getElementById('btn-submit-return').textContent = '✅ পরিবর্তন সেভ করুন';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditReturn() {
+      editingReturnId = null;
+      document.getElementById('return-date').value = getTodayISO();
+      document.getElementById('return-qty').value = '';
+      onSelectReturnProduct();
+      document.getElementById('return-editing-notice').style.display = 'none';
+      document.getElementById('return-form-title').textContent = '↩️ পণ্য ফেরত (ক্রয় রিটার্ন) এন্ট্রি';
+      document.getElementById('btn-submit-return').textContent = '💾 রিটার্ন হিসাব যোগ করুন';
+    }
+
+    function deleteReturnEntry(id) {
+      askConfirm('রিটার্ন এন্ট্রি মুছবেন?', 'ফেরত দেওয়া পণ্যের এই হিসাবটি মুছে ফেলতে চান?', () => {
+        returnEntries = returnEntries.filter(r => r.id !== id);
+        if (editingReturnId === id) cancelEditReturn();
+        localStorage.setItem(STORAGE_KEYS.RETURN_ENTRIES, JSON.stringify(returnEntries));
+        renderReturnEntries();
+        showToast('🗑️ রিটার্ন হিসাব মুছে ফেলা হয়েছে');
+      });
+    }
+
+    function copySingleReturn(id) {
+      const item = returnEntries.find(r => r.id === id);
+      if (!item) return;
+      const sub = item.price * item.qty;
+      const text = `↩️ *ক্রয় রিটার্ন (পণ্য ফেরত)*\nতারিখ: ${formatDateBN(item.date)}\nপণ্য: ${item.productName}\nহিসাব: ${item.qty} পিস × ${formatMoney(item.price)}৳ = *${formatMoney(sub)} টাকা*`;
+      copyTextToClipboard(text, '📋 রিটার্ন এন্ট্রি কপি হয়েছে!');
+    }
+
+    function copyAllReturns() {
+      if (!returnEntries.length) {
+        showToast('⚠️ কপি করার মতো কোনো রিটার্ন হিসাব নেই');
+        return;
+      }
+      const total = returnEntries.reduce((s, r) => s + r.price * r.qty, 0);
+      const lines = returnEntries.map((r, i) => {
+        const sub = r.price * r.qty;
+        return `${i + 1}. [${formatDateBN(r.date)}] ${r.productName}: ${r.qty} পিস × ${formatMoney(r.price)} = ${formatMoney(sub)}৳`;
+      }).join('\n');
+
+      const text = `↩️ *সাপ্লায়ার ক্রয় রিটার্ন (ফেরত) হিসাব*\n------------------------\n${lines}\n------------------------\n*সর্বমোট রিটার্ন মূল্য: ${formatMoney(total)} টাকা*`;
+      copyTextToClipboard(text, '📋 সব রিটার্ন হিসাব কপি হয়েছে!');
+    }
+
+    function renderReturnEntries() {
+      const total = returnEntries.reduce((s, r) => s + r.price * r.qty, 0);
+      document.getElementById('return-grand-total').textContent = `${formatMoney(total)} টাকা`;
+      document.getElementById('return-entry-count').textContent = `${returnEntries.length} টি`;
+      document.getElementById('badge-return-count').textContent = returnEntries.length;
+
+      const listEl = document.getElementById('return-entries-list');
+      if (!returnEntries.length) {
+        listEl.innerHTML = `<div class="empty-state">এখনো কোনো ক্রয় রিটার্ন এন্ট্রি করা হয়নি।</div>`;
+        return;
+      }
+
+      listEl.innerHTML = returnEntries.map(item => {
+        const sub = item.price * item.qty;
+        return `
+          <div class="entry-card">
+            <div class="entry-top">
+              <span class="entry-date">📅 ${formatDateBN(item.date)}</span>
+              <span class="entry-amount">${formatMoney(sub)} টাকা</span>
+            </div>
+            <div class="entry-details">
+              <strong>${escapeHTML(item.productName)}</strong> — ${item.qty} পিস × ${formatMoney(item.price)}৳
+            </div>
+            <div class="entry-actions">
+              <button class="btn btn-xs btn-copy-sm" onclick="copySingleReturn('${item.id}')">📋 কপি</button>
+              <button class="btn btn-xs btn-edit" onclick="editReturnEntry('${item.id}')">✏️ এডিট</button>
+              <button class="btn btn-xs btn-del" onclick="deleteReturnEntry('${item.id}')">🗑️ ডিলিট</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================
+       TAB 4: TOTAL GODOWN STOCK INVENTORY
+    ========================================================== */
+    function initGodownTab() {
+      renderGodownStockList();
+    }
+
+    function updateGodownPreview() {
+      const price = Number(document.getElementById('godown-item-price').value) || 0;
+      const qty = Number(document.getElementById('godown-item-qty').value) || 0;
+      document.getElementById('godown-live-preview').textContent = `${formatMoney(price * qty)} টাকা`;
+    }
+
+    function submitGodownItem() {
+      const name = document.getElementById('godown-item-name').value.trim();
+      const price = Number(document.getElementById('godown-item-price').value) || 0;
+      const qty = Number(document.getElementById('godown-item-qty').value) || 0;
+      const note = document.getElementById('godown-item-note').value.trim();
+
+      if (!name || price <= 0 || qty <= 0) {
+        showToast('⚠️ পণ্যের নাম, কেনা দাম ও পরিমাণ লিখুন');
+        return;
+      }
+
+      if (editingGodownId) {
+        const idx = godownStockList.findIndex(g => g.id === editingGodownId);
+        if (idx !== -1) {
+          godownStockList[idx] = { id: editingGodownId, name, price, qty, note };
+          showToast('✅ গোডাউন স্টক আপডেট হয়েছে!');
+        }
+        cancelEditGodownItem();
+      } else {
+        godownStockList.push({
+          id: 'gs_' + Date.now(),
+          name,
+          price,
+          qty,
+          note
+        });
+        showToast('💾 গোডাউন স্টকে যোগ হয়েছে!');
+      }
+
+      localStorage.setItem(STORAGE_KEYS.GODOWN_STOCK, JSON.stringify(godownStockList));
+      document.getElementById('godown-item-name').value = '';
+      document.getElementById('godown-item-price').value = '';
+      document.getElementById('godown-item-qty').value = '';
+      document.getElementById('godown-item-note').value = '';
+      updateGodownPreview();
+      renderGodownStockList();
+    }
+
+    function editGodownItem(id) {
+      const item = godownStockList.find(g => g.id === id);
+      if (!item) return;
+      editingGodownId = id;
+      document.getElementById('godown-item-name').value = item.name;
+      document.getElementById('godown-item-price').value = item.price;
+      document.getElementById('godown-item-qty').value = item.qty;
+      document.getElementById('godown-item-note').value = item.note || '';
+      updateGodownPreview();
+      document.getElementById('godown-editing-notice').style.display = 'flex';
+      document.getElementById('godown-form-title').textContent = '✏️ গোডাউনের মাল সংশোধন';
+      document.getElementById('btn-submit-godown').textContent = '✅ পরিবর্তন সেভ করুন';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditGodownItem() {
+      editingGodownId = null;
+      document.getElementById('godown-item-name').value = '';
+      document.getElementById('godown-item-price').value = '';
+      document.getElementById('godown-item-qty').value = '';
+      document.getElementById('godown-item-note').value = '';
+      updateGodownPreview();
+      document.getElementById('godown-editing-notice').style.display = 'none';
+      document.getElementById('godown-form-title').textContent = '🏭 গোডাউনে মাল যোগ করুন';
+      document.getElementById('btn-submit-godown').textContent = '💾 গোডাউন স্টকে যোগ করুন';
+    }
+
+    function deleteGodownItem(id) {
+      askConfirm('পণ্য মুছবেন?', 'গোডাউন তালিকা থেকে এই পণ্যটি মুছে ফেলতে চান?', () => {
+        godownStockList = godownStockList.filter(g => g.id !== id);
+        if (editingGodownId === id) cancelEditGodownItem();
+        localStorage.setItem(STORAGE_KEYS.GODOWN_STOCK, JSON.stringify(godownStockList));
+        renderGodownStockList();
+        showToast('🗑️ পণ্য মুছে ফেলা হয়েছে');
+      });
+    }
+
+    function copySingleGodownItem(id) {
+      const item = godownStockList.find(g => g.id === id);
+      if (!item) return;
+      const sub = item.price * item.qty;
+      const noteStr = item.note ? ` (${item.note})` : '';
+      const text = `📦 *গোডাউন স্টক পণ্য*\nপণ্য: ${item.name}${noteStr}\nহিসাব: ${item.qty} পিস × ${formatMoney(item.price)}৳ = *${formatMoney(sub)} টাকা*`;
+      copyTextToClipboard(text, '📋 পণ্যের হিসাব কপি হয়েছে!');
+    }
+
+    function copyAllGodownStock() {
+      if (!godownStockList.length) {
+        showToast('⚠️ কপি করার মতো কোনো পণ্য নেই');
+        return;
+      }
+      const totalQty = godownStockList.reduce((s, g) => s + (Number(g.qty) || 0), 0);
+      const totalVal = godownStockList.reduce((s, g) => s + g.price * g.qty, 0);
+      const lines = godownStockList.map((g, i) => {
+        const sub = g.price * g.qty;
+        const noteStr = g.note ? ` [${g.note}]` : '';
+        return `${i + 1}. ${g.name}${noteStr}: ${g.qty} পিস × ${formatMoney(g.price)} = ${formatMoney(sub)}৳`;
+      }).join('\n');
+
+      const text = `🏭 *গোডাউনে মোট স্টক মালের হিসাব*\nতারিখ: ${formatDateBN(getTodayISO())}\n------------------------\n${lines}\n------------------------\nমোট পরিমাণ: ${formatMoney(totalQty)} পিস\n*সর্বমোট স্টক মূল্য: ${formatMoney(totalVal)} টাকা*`;
+      copyTextToClipboard(text, '📋 গোডাউনের সব স্টক হিসাব কপি হয়েছে!');
+    }
+
+    function renderGodownStockList() {
+      const totalQty = godownStockList.reduce((s, g) => s + (Number(g.qty) || 0), 0);
+      const totalVal = godownStockList.reduce((s, g) => s + g.price * g.qty, 0);
+
+      document.getElementById('godown-total-qty').textContent = `${formatMoney(totalQty)} পিস`;
+      document.getElementById('godown-grand-total').textContent = `${formatMoney(totalVal)} টাকা`;
+      document.getElementById('godown-items-count').textContent = `${godownStockList.length} টি`;
+      document.getElementById('badge-godown-count').textContent = godownStockList.length;
+
+      const listEl = document.getElementById('godown-stock-list');
+      if (!godownStockList.length) {
+        listEl.innerHTML = `<div class="empty-state">গোডাউনে এখনো কোনো পণ্য যোগ করা হয়নি।</div>`;
+        return;
+      }
+
+      listEl.innerHTML = godownStockList.map(item => {
+        const sub = item.price * item.qty;
+        return `
+          <div class="entry-card">
+            <div class="entry-top">
+              <strong style="font-size:15px;">${escapeHTML(item.name)}</strong>
+              <span class="entry-amount">${formatMoney(sub)} টাকা</span>
+            </div>
+            <div class="entry-details">
+              কেনা দাম: <strong>${formatMoney(item.price)}৳</strong> × পরিমাণ: <strong>${formatMoney(item.qty)} পিস</strong>
+              ${item.note ? `<br><span style="color:var(--muted); font-size:12px;">📝 ${escapeHTML(item.note)}</span>` : ''}
+            </div>
+            <div class="entry-actions">
+              <button class="btn btn-xs btn-copy-sm" onclick="copySingleGodownItem('${item.id}')">📋 কপি</button>
+              <button class="btn btn-xs btn-edit" onclick="editGodownItem('${item.id}')">✏️ এডিট</button>
+              <button class="btn btn-xs btn-del" onclick="deleteGodownItem('${item.id}')">🗑️ ডিলিট</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================
+       BACKUP & RESTORE
+    ========================================================== */
+    function openBackupModal() {
+      document.getElementById('backup-modal').classList.add('open');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backup-modal').classList.remove('open');
+    }
+
+    function copyBackupJSON() {
+      const payload = {
+        dailyState,
+        dailyHistory,
+        supplierCashList,
+        masterProducts,
+        returnEntries,
+        godownStockList
+      };
+      copyTextToClipboard(JSON.stringify(payload), '💾 সম্পূর্ণ ব্যাকআপ কোড কপি হয়েছে!');
+    }
+
+    function restoreBackupJSON() {
+      const raw = document.getElementById('restore-input').value.trim();
+      if (!raw) {
+        showToast('⚠️ আগে ব্যাকআপ কোড পেস্ট করুন');
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        if (data.dailyState) dailyState = data.dailyState;
+        if (Array.isArray(data.dailyHistory)) dailyHistory = data.dailyHistory;
+        if (Array.isArray(data.supplierCashList)) supplierCashList = data.supplierCashList;
+        if (Array.isArray(data.masterProducts)) masterProducts = data.masterProducts;
+        if (Array.isArray(data.returnEntries)) returnEntries = data.returnEntries;
+        if (Array.isArray(data.godownStockList)) godownStockList = data.godownStockList;
+
+        localStorage.setItem(STORAGE_KEYS.DAILY_STATE, JSON.stringify(dailyState));
+        localStorage.setItem(STORAGE_KEYS.DAILY_HISTORY, JSON.stringify(dailyHistory));
+        localStorage.setItem(STORAGE_KEYS.SUPPLIER_CASH, JSON.stringify(supplierCashList));
+        localStorage.setItem(STORAGE_KEYS.MASTER_PRODUCTS, JSON.stringify(masterProducts));
+        localStorage.setItem(STORAGE_KEYS.RETURN_ENTRIES, JSON.stringify(returnEntries));
+        localStorage.setItem(STORAGE_KEYS.GODOWN_STOCK, JSON.stringify(godownStockList));
+
+        renderDailyTab();
+        renderSupplierCashList();
+        renderMasterProducts();
+        renderReturnEntries();
+        renderGodownStockList();
+        closeBackupModal();
+        showToast('✅ সব হিসাব সফলভাবে রিস্টোর হয়েছে!');
+      } catch (e) {
+        showToast('❌ ব্যাকআপ কোডটি সঠিক নয়');
+      }
+    }
+
+    /* =========================================================
+       INITIALIZE APP
+    ========================================================== */
+    window.onload = function () {
+      loadAllData();
+      renderDailyTab();
+      initSupplierCashTab();
+      initReturnTab();
+      initGodownTab();
+    };
+  </script>
+</body>
+</html>
+```
